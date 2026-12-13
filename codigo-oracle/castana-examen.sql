@@ -6,17 +6,6 @@
 --            cursores con parametros, loops anidados, excepciones)
 -- PARCIAL 2: procedimiento con parametros, funcion de edad y triggers
 -- PARTE 3 (nueva): packages, funcion sin parametros y bitacora de precios
---
--- Para correrlo completo: sqlplus botilleria/<clave>@<host>:1521/XEPDB1
---                          @castana_examen.sql
--- =====================================================================
-SET SERVEROUTPUT ON;
-SET LINESIZE 120;
-SET PAGESIZE 60;
-
--- =====================================================================
--- PARCIAL 1
--- =====================================================================
 
 -- ============================================================
 -- PARTE 1: LA BASE DE DATOS (tablas y datos)
