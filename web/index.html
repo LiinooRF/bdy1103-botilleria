@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Botillería Castaña · Sistema de ventas</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <header class="barra-superior">
+    <div class="marca">
+      <div class="logo">BC</div>
+      <div class="titulo-tienda">
+        <strong>Botillería Castaña</strong>
+        <small>sistema de ventas</small>
+      </div>
+    </div>
+    <div class="barra-datos">
+      <span id="fecha-hoy"></span>
+      <span class="separador">·</span>
+      <span>Caja 1</span>
+      <button id="boton-restablecer" class="boton secundario boton-barra" type="button">Restablecer datos</button>
+    </div>
+  </header>
+
+  <div class="pagina">
+
+    <nav class="navegacion">
+      <button type="button" class="nav-boton activa" data-modulo="caja">Caja</button>
+      <button type="button" class="nav-boton" data-modulo="bodega">Bodega</button>
+      <button type="button" class="nav-boton" data-modulo="precios">Precios</button>
+      <button type="button" class="nav-boton" data-modulo="clientes">Clientes</button>
+      <button type="button" class="nav-boton" data-modulo="ventas">Ventas</button>
+      <button type="button" class="nav-boton" data-modulo="bases">Base de datos</button>
+    </nav>
+
+    <div id="aviso" class="aviso oculto">
+      <p id="aviso-texto"></p>
+      <div id="aviso-botones" class="oculto">
+        <button id="boton-confirmar" class="boton" type="button">Confirmar (COMMIT)</button>
+        <button id="boton-deshacer" class="boton secundario" type="button">Deshacer (ROLLBACK)</button>
+      </div>
+    </div>
+
+    <!-- ================= CAJA ================= -->
+    <section id="modulo-caja" class="modulo">
+      <p class="texto-modulo">Elige un cliente, agrega productos y cobra. Abajo queda la consola técnica
+         con lo que ejecuta cada base al operar.</p>
+      <div class="caja-grid">
+
+        <div class="columna catalogo-col">
+          <h3>Productos <small>(clic para agregar a la boleta)</small></h3>
+          <div id="chips-categorias" class="chips"></div>
+          <div id="catalogo" class="productos-grid"></div>
+        </div>
+
+        <div class="columna boleta-col">
+          <h3 id="titulo-boleta">Boleta</h3>
+          <label class="campo-cliente">Cliente
+            <select id="caja-cliente"></select>
+          </label>
+          <div id="info-cliente" class="info-cliente"></div>
+          <div id="boleta"></div>
+          <div id="boleta-controles">
+            <div class="boleta-pago">
+              <label>Pago:
+                <select id="caja-pago">
+                  <option value="EFECTIVO">EFECTIVO</option>
+                  <option value="DEBITO">DEBITO</option>
+                </select>
+              </label>
+            </div>
+            <div class="boleta-botones">
+              <button id="boton-cobrar" class="boton" type="button" disabled>Cobrar</button>
+              <button id="boton-vaciar" class="boton secundario" type="button">Vaciar</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= BODEGA ================= -->
+    <section id="modulo-bodega" class="modulo oculto">
+      <div class="numeros">
+        <div class="numero-caja"><span id="num-productos">-</span><small>productos</small></div>
+        <div class="numero-caja"><span id="num-bodega">-</span><small>valor de la bodega (fn_valor_inventario)</small></div>
+        <div class="numero-caja"><span id="num-reponer">-</span><small>bajo el mínimo (Oracle)</small></div>
+        <div class="numero-caja"><span id="num-reponer-mongo">-</span><small>bajo el mínimo (MongoDB)</small></div>
+      </div>
+      <p class="texto-modulo">Llega mercadería a la bodega: es un <code>UPDATE</code> del stock en la tabla
+         <code>producto</code>. No activa los triggers de la bitácora, porque esos solo miran cambios de precio.
+         En las casillas ya viene lo que falta para llegar al doble del mínimo.</p>
+      <table class="tabla-reponer">
+        <caption>producto (stock según Oracle)</caption>
+        <thead>
+          <tr>
+            <th class="numero">id</th>
+            <th>nombre</th>
+            <th class="numero">stock</th>
+            <th class="numero">mínimo</th>
+            <th class="numero">unidades que llegan</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="cuerpo-bodega"></tbody>
+      </table>
+      <div id="tabla-resumen"></div>
+    </section>
+
+    <!-- ================= PRECIOS ================= -->
+    <section id="modulo-precios" class="modulo oculto">
+      <p class="texto-modulo">Un proveedor sube sus precios: se llama <b>una sola vez</b> al procedimiento con
+         parámetros <code>pr_actualizar_precios_por_proveedor</code> y él actualiza todos los productos de ese
+         proveedor. Los dos triggers de la bitácora registran el cambio solos, sin que el procedimiento lo sepa.</p>
+      <div class="sim-form">
+        <label>Proveedor:
+          <select id="precio-proveedor">
+            <option value="1">1 · Distribuidora Andina (4 productos)</option>
+            <option value="2">2 · Vinos del Valle (2 productos)</option>
+            <option value="3">3 · Comercial El Roble (3 productos)</option>
+            <option value="99">99 · no existe (para probar la validación)</option>
+          </select>
+        </label>
+        <label>Alza en %:
+          <input type="number" id="precio-porcentaje" value="10" min="1" max="100" step="1" size="4">
+        </label>
+        <button id="boton-precio" class="boton" type="button">Aplicar alza</button>
+      </div>
+      <p class="ayuda">Para ver cómo valida el procedimiento: con el proveedor 99 falla antes de tocar nada (ORA-20010)
+         y con un alza de 150 levanta su excepción propia (ORA-20011).</p>
+      <div id="tabla-bitacora"></div>
+    </section>
+
+    <!-- ================= CLIENTES ================= -->
+    <section id="modulo-clientes" class="modulo oculto">
+      <div id="tabla-clientes"></div>
+      <p class="nota">La edad la calcula <code>fn_verificar_mayoria_edad</code> sobre la fecha de nacimiento.
+         El descuento lo da <code>pkg_botilleria.funcion_descuento_cliente</code> cuando el cliente ya compró
+         más de 10 unidades de un producto.</p>
+    </section>
+
+    <!-- ================= VENTAS ================= -->
+    <section id="modulo-ventas" class="modulo oculto">
+      <div class="numeros">
+        <div class="numero-caja"><span id="num-ventas">-</span><small>boletas</small></div>
+        <div class="numero-caja"><span id="num-total-vendido">-</span><small>vendido en total</small></div>
+      </div>
+      <div id="lista-ventas" class="lista-ventas"></div>
+    </section>
+
+    <!-- ================= BASE DE DATOS ================= -->
+    <section id="modulo-bases" class="modulo oculto">
+      <p class="texto-modulo">El mismo negocio guardado en dos bases a la vez: Oracle guarda tablas separadas
+         unidas por llaves foráneas y las reglas viven adentro de la base (triggers, package, procedimiento);
+         MongoDB guarda cada proveedor como un documento con sus productos embebidos y la aplicación es la
+         responsable de mantenerlos al día.</p>
+
+      <div class="busqueda">
+        <input type="text" id="buscador" placeholder="Buscar producto (ej: kunstmann)">
+        <span class="ayuda">la búsqueda filtra las dos vistas a la vez</span>
+      </div>
+
+      <div class="dos-columnas">
+        <section id="lado-oracle" class="seccion">
+          <h2>Lado relacional (Oracle)</h2>
+          <p>Tablas separadas unidas por llaves foráneas: producto, categoria y proveedor. El stock y los
+             precios son los que dejan las operaciones de la caja y la bodega.</p>
+          <div id="tabla-producto"></div>
+          <div id="tabla-categoria"></div>
+          <div id="tabla-proveedor"></div>
+        </section>
+        <section id="lado-mongo" class="seccion">
+          <h2>Lado documentos (MongoDB)</h2>
+          <p>Cada proveedor es un documento con sus productos adentro (colección proveedores de
+             botilleria_db). Cambia recién cuando se confirma la operación.</p>
+          <div id="documentos-mongo"></div>
+          <p class="nota">Ojo: el Vino Gato Blanco parte con stock 6 en Oracle y 20 en MongoDB, porque en
+             la entrega 3 la reposición se probó solo en MongoDB.</p>
+        </section>
+      </div>
+
+      <div class="par-cajas">
+        <div class="seccion">
+          <h2>Hay que reponer (Oracle)</h2>
+          <ul id="reponer-oracle"></ul>
+        </div>
+        <div class="seccion">
+          <h2>Hay que reponer (MongoDB)</h2>
+          <ul id="reponer-mongo"></ul>
+          <p class="nota">Es la consulta $unwind + $match del informe. Mientras los dos lados tengan stocks
+             distintos, las listas también van a diferir.</p>
+        </div>
+      </div>
+
+      <h2 class="titulo-interno">Las reglas que cuida la base (PL/SQL)</h2>
+      <section class="reglas">
+        <div class="regla">
+          <h3>Ley de alcohol</h3>
+          <p>El trigger <code>trg_control_venta_alcohol</code> mira la categoría del producto
+             (<code>requiere_mayor_edad</code>) y pregunta la edad con <code>fn_verificar_mayoria_edad</code>.
+             Si el cliente es menor de 18 y el producto es alcohol, el INSERT no entra: ORA-20001.</p>
+        </div>
+        <div class="regla">
+          <h3>Stock y cantidades</h3>
+          <p>El trigger <code>trg_control_stock_venta</code> corta cantidades 0 o negativas (ORA-20004),
+             revisa que alcance el stock con FOR UPDATE (ORA-20005) y valida que el producto exista
+             (ORA-20006). Si todo pasa, descuenta el stock solo.</p>
+        </div>
+        <div class="regla">
+          <h3>Bitácora de precios</h3>
+          <p>Dos triggers registran cada cambio de precio: <code>trg_bitacora_precio_fila</code> guarda una
+             fila por producto con el antes y el después; <code>trg_bitacora_precio_sentencia</code> guarda
+             una sola por sentencia, aunque no cambie ninguna fila.</p>
+        </div>
+        <div class="regla">
+          <h3>Descuento por fidelidad</h3>
+          <p><code>pkg_botilleria.funcion_descuento_cliente</code> devuelve 8% si el cliente compró más de
+             10 unidades del producto. Cuenta con una función privada (<code>unidades_compradas</code>) que
+             no está en el spec y no se puede llamar desde afuera.</p>
+        </div>
+      </section>
+
+      <div class="que-probar">
+        <h3>Qué probar en la demo</h3>
+        <ul>
+          <li><b>Pedrito + una Cerveza Corona:</b> el trigger de alcohol rechaza la venta (ORA-20001).</li>
+          <li><b>Pedrito + Coca Cola:</b> pasa, porque la categoría Bebida no exige mayor de edad.</li>
+          <li><b>Camila + 10 Ron Havana Club:</b> no alcanza el stock, hay 4 (ORA-20005).</li>
+          <li><b>Andrea + 12 Cerveza Cristal:</b> ya había comprado 12, así que el package le da 8% de
+              descuento ($1.380 la unidad).</li>
+          <li><b>Vender hasta dejar un producto bajo el mínimo:</b> aparece REPONER en las dos bases.</li>
+          <li><b>Precios: proveedor 1 al 10%:</b> cambian 4 productos y la bitácora guarda 4 filas +
+              1 sentencia.</li>
+          <li><b>Cobrar y después deshacer:</b> el ROLLBACK deja las dos bases como estaban.</li>
+        </ul>
+      </div>
+
+      <p class="nota">Cada operación se ejecuta de verdad: la página llama al servidor local (<code>web-servidor/servidor.js</code>), que corre las sentencias en Oracle (contenedor <code>oracle-xe-botilleria</code>) y los <code>updateOne</code> en MongoDB (contenedor <code>mongodb-bdy1103</code>). Las consolas muestran lo que responde cada base con el formato de sqlplus y mongosh; <code>datos.js</code> quedó solo como referencia de las tablas fijas.</p>
+    </section>
+
+    <footer>
+      <p>Taller de Base de Datos — Duoc UC · Grupo: Tomás Aliaga, Lino Requena, Ignacio Flores</p>
+    </footer>
+
+  </div>
+
+  <!-- consola tecnica fija abajo: lo que ejecuta cada base al operar -->
+  <div id="consolas-drawer" class="consolas-drawer abierta">
+    <div class="drawer-barra">
+      <strong>Consola técnica</strong>
+      <span id="estado-bases" class="etiqueta pendiente oculto">con cambios sin COMMIT</span>
+      <span class="drawer-sub">Oracle (sqlplus) y MongoDB (mongosh) · ejecuta de verdad contra las dos bases</span>
+      <button id="boton-limpiar" class="boton secundario boton-barra" type="button">Limpiar</button>
+      <button id="boton-consola" class="boton secundario boton-barra" type="button">Ocultar</button>
+    </div>
+    <div class="consolas">
+      <div class="consola">
+        <div class="consola-titulo">
+          <h3>Oracle (sqlplus)</h3>
+          <span>las reglas viven en la base: triggers y package</span>
+        </div>
+        <div id="consola-oracle" class="consola-cuerpo"></div>
+      </div>
+      <div class="consola">
+        <div class="consola-titulo">
+          <h3>MongoDB (mongosh)</h3>
+          <span>acá no hay triggers: la aplicación hace el movimiento</span>
+        </div>
+        <div id="consola-mongo" class="consola-cuerpo"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="datos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

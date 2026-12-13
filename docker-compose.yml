@@ -1,0 +1,77 @@
+# Botilleria Castana - BDY1103
+# Levanta TODO con precarga incluida: Oracle XE con el esquema del script
+# castana-examen.sql, MongoDB con los JSON entregados, y la web en el 8899.
+# Primera vez: docker compose up -d (Oracle tarda 2-5 minutos en inicializar;
+# los servicios init-* cargan los datos solos). Despues: http://localhost:8899/
+
+services:
+  oracle:
+    image: gvenzl/oracle-xe:21-slim
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      TZ: America/Santiago
+      INIT_SGA_SIZE: "800"
+      INIT_PGA_SIZE: "400"
+    shm_size: "1gb"
+    mem_limit: 2200m
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD-SHELL", "echo \"SELECT 'OK' FROM dual;\" | sqlplus -L -s sys/\"$$ORACLE_PASSWORD\"@localhost:1521/XEPDB1 as sysdba | grep -q '^OK'"]
+      start_period: 300s
+      interval: 20s
+      timeout: 15s
+      retries: 30
+
+  # precarga de la base relacional: crea el usuario y corre el script completo
+  init-oracle:
+    image: gvenzl/oracle-xe:21-slim
+    depends_on:
+      oracle:
+        condition: service_healthy
+    volumes:
+      - ./codigo-oracle:/codigo-oracle:ro
+      - ./init:/init:ro
+    entrypoint: ["/bin/bash", "/init/oracle-carga.sh"]
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      CLAVE_BOTILLERIA: ${CLAVE_BOTILLERIA}
+    restart: "no"
+
+  mongo:
+    image: mongo:9
+    volumes:
+      - mongo-data:/data/db
+
+  # precarga de MongoDB: los JSON entregados, tal cual
+  init-mongo:
+    image: mongo:9
+    depends_on:
+      - mongo
+    volumes:
+      - ./web-servidor/datos-mongo:/datos:ro
+      - ./init:/init:ro
+    entrypoint: ["/bin/bash", "/init/mongo-carga.sh"]
+    restart: "no"
+
+  web:
+    build: .
+    depends_on:
+      oracle:
+        condition: service_healthy
+      init-oracle:
+        condition: service_completed_successfully
+      init-mongo:
+        condition: service_completed_successfully
+    ports:
+      - "8899:8899"
+    environment:
+      HOST: 0.0.0.0
+      ORACLE_CONN: oracle:1521/XEPDB1
+      CLAVE_ORACLE: ${CLAVE_BOTILLERIA}
+      MONGO_URI: mongodb://mongo:27017
+      RESTABLECER_DRIVER: "1"
+
+volumes:
+  oracle-data:
+  mongo-data:

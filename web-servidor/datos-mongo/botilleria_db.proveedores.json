@@ -1,0 +1,141 @@
+[{
+  "_id": {
+    "$oid": "6afe15295e5c61820e027a1b"
+  },
+  "id_proveedor": 1,
+  "rut": "96.100.200-1",
+  "nombre": "Distribuidora Andina",
+  "telefono": "223456789",
+  "productos": [
+    {
+      "id_producto": 1,
+      "nombre": "Cerveza Cristal",
+      "id_categoria": 1,
+      "precio_venta": 1500,
+      "stock_actual": 60,
+      "stock_minimo": 20,
+      "caracteristicas": {
+        "tipo": "Lager",
+        "envase": "Lata"
+      }
+    },
+    {
+      "id_producto": 2,
+      "nombre": "Cerveza Corona",
+      "id_categoria": 1,
+      "precio_venta": 2200,
+      "stock_actual": 25,
+      "stock_minimo": 20,
+      "caracteristicas": {
+        "tipo": "Lager",
+        "origen": "México"
+      }
+    },
+    {
+      "id_producto": 3,
+      "nombre": "Cerveza Kunstmann",
+      "id_categoria": 1,
+      "precio_venta": 2800,
+      "stock_actual": 8,
+      "stock_minimo": 12,
+      "caracteristicas": {
+        "estilo": "Pale Ale",
+        "origen": "Valdivia"
+      }
+    },
+    {
+      "id_producto": 9,
+      "nombre": "Coca Cola 1.5L",
+      "id_categoria": 4,
+      "precio_venta": 1990,
+      "stock_actual": 45,
+      "stock_minimo": 15,
+      "caracteristicas": {
+        "litros": 1.5,
+        "retornable": true
+      }
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6afe15345e5c61820e027a1c"
+  },
+  "id_proveedor": 2,
+  "rut": "77.450.900-K",
+  "nombre": "Vinos del Valle",
+  "telefono": "227778888",
+  "productos": [
+    {
+      "id_producto": 4,
+      "nombre": "Vino Casillero",
+      "id_categoria": 2,
+      "precio_venta": 5990,
+      "stock_actual": 30,
+      "stock_minimo": 10,
+      "caracteristicas": {
+        "cepa": "Cabernet Sauvignon",
+        "valle": "Maipo"
+      }
+    },
+    {
+      "id_producto": 5,
+      "nombre": "Vino Gato Blanco",
+      "id_categoria": 2,
+      "precio_venta": 3490,
+      "stock_actual": 20,
+      "stock_minimo": 10,
+      "caracteristicas": {
+        "cepa": "Sauvignon Blanc",
+        "valle": "Curicó"
+      }
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "6afe153c5e5c61820e027a1d"
+  },
+  "id_proveedor": 3,
+  "rut": "81.220.330-5",
+  "nombre": "Comercial El Roble",
+  "telefono": "229991111",
+  "productos": [
+    {
+      "id_producto": 6,
+      "nombre": "Pisco Alto Carmen",
+      "id_categoria": 3,
+      "precio_venta": 8990,
+      "stock_actual": 20,
+      "stock_minimo": 6,
+      "caracteristicas": {
+        "grados_alcohol": 35,
+        "valle": "Elqui"
+      }
+    },
+    {
+      "id_producto": 7,
+      "nombre": "Whisky Johnnie Red",
+      "id_categoria": 3,
+      "precio_venta": 15990,
+      "stock_actual": 9,
+      "stock_minimo": 5,
+      "caracteristicas": {
+        "grados_alcohol": 40,
+        "origen": "Escocia"
+      }
+    },
+    {
+      "id_producto": 8,
+      "nombre": "Ron Havana Club",
+      "id_categoria": 3,
+      "precio_venta": 12990,
+      "stock_actual": 4,
+      "stock_minimo": 6,
+      "caracteristicas": {
+        "grados_alcohol": 40,
+        "origen": "Cuba"
+      }
+    }
+  ]
+}]

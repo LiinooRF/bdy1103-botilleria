@@ -1,0 +1,28 @@
+[{
+  "_id": 1,
+  "nombre": "Cerveza",
+  "requiere_mayor_edad": true,
+  "promocion_actual": {
+    "titulo": "Fin de Semana",
+    "descuento_porcentaje": 15,
+    "dias_validos": [
+      "Viernes",
+      "Sábado"
+    ]
+  }
+},
+{
+  "_id": 2,
+  "nombre": "Vino",
+  "requiere_mayor_edad": true
+},
+{
+  "_id": 3,
+  "nombre": "Destilado",
+  "requiere_mayor_edad": true
+},
+{
+  "_id": 4,
+  "nombre": "Bebida",
+  "requiere_mayor_edad": false
+}]
